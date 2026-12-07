@@ -1,0 +1,26 @@
+name: Refresh 4D results
+on:
+  schedule:
+    - cron: '23 14 * * *'   # 10:23 PM Malaysia time, after the evening draws are posted
+  workflow_dispatch:
+    inputs:
+      start: {description: 'Start date YYYY-MM-DD (optional)', required: false}
+      end: {description: 'End date YYYY-MM-DD (optional)', required: false}
+permissions:
+  contents: write
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: python scripts/scrape.py "$START" "$END"
+        env:
+          START: ${{ inputs.start }}
+          END: ${{ inputs.end }}
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data.json
+          git diff --cached --quiet || (git commit -m "Update 4D results $(date -u +%F)" && git push)
