@@ -1,189 +1,149 @@
 <!DOCTYPE html>
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>4D Number Patterns</title>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<title>4D Picks</title>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
 <style>
-/* VOICE: a sober results desk, the numbers speak, the caveat is honest
-   IDEA: the draw-results board outside a 4D outlet, re-tallied over two years
-   PICTURE: a big board of the 20 most-drawn numbers with tally bars
-   COLOUR and TYPE: lucky red band, gold accent, white paper; Barlow Condensed numerals, Inter text
-   LAYOUT: red title band with board, then filter strip, then stacked analysis sections */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141012);--ink:light-dark(#18120f,#f3ece6);--mut:light-dark(#6b605a,#a99d96);--red:light-dark(#a3161c,#7d1217);--gold:#e7b52c;--line:light-dark(#e6dedb,#2e2629);--card:light-dark(#faf6f4,#1d171a);--dmc:#2f6fb8;--mag:#c98f00;--toto:#c8323a}
+/* VOICE: short, plain, honest
+   IDEA: a 4D results board you check on your phone
+   PICTURE: three cards of big gold numbers on dark tiles
+   COLOUR and TYPE: lucky red, gold, white; Barlow Condensed numbers, Inter text
+   LAYOUT: red header, sticky tabs, one view at a time */
+:root{color-scheme:light dark;--bg:light-dark(#fff,#141012);--ink:light-dark(#18120f,#f3ece6);--mut:light-dark(#6b605a,#a99d96);--red:light-dark(#a3161c,#7d1217);--gold:#e7b52c;--line:light-dark(#e6dedb,#2e2629);--card:light-dark(#faf6f4,#1d171a);--dmc:#2f6fb8;--mag:#c98f00;--toto:#c8323a}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
-.wrap{max-width:1240px;margin:0 auto}
-.num,h1,h2,.big{font-family:"Barlow Condensed",Inter,sans-serif}
-header{background:var(--red);color:#fff}
-header h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 0 8px;text-wrap:balance;font-weight:700}
-header p{margin:0;color:#f6dcd6;max-width:70ch}
-.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:32px;align-items:start}
-.kpis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:22px}
-.kpi b{display:block;font:700 clamp(30px,4vw,42px)/1 "Barlow Condensed",sans-serif;color:var(--gold)}
-.kpi span{font-size:13px;color:#f6dcd6}
-.board{background:#1a0d0e;border-radius:10px;padding:16px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 18px;box-shadow:0 10px 30px #0005}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(4vw,16px)}
+.num,h1,h2{font-family:"Barlow Condensed",Inter,sans-serif}
+header{background:var(--red);color:#fff;padding:18px 0 14px}
+h1{font-size:clamp(30px,5vw,44px);line-height:1;margin:0}
+header p{margin:4px 0 0;color:#f6dcd6;font-size:14px}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav a{flex:none;padding:12px 14px;font:600 15px Inter;color:var(--mut);text-decoration:none;border-bottom:3px solid transparent}
+nav a[aria-current=page]{color:var(--ink);border-color:var(--red)}
+main{padding:22px 0 40px}
+.view{display:none}.view.on{display:block}
+h2{font-size:28px;line-height:1.1;margin:0 0 4px}
+.sub{color:var(--mut);margin:0 0 14px;font-size:15px}
+.cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.card{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:12px;padding:14px}
+.card h3{margin:0 0 10px;font:600 17px Inter}
+.pk{display:flex;align-items:center;gap:10px;margin:8px 0}
+.pk b{font:700 44px/1 "Barlow Condensed";letter-spacing:.08em;padding:6px 12px;border-radius:8px;background:#1a0d0e;color:var(--gold)}
+.pk span{font-size:13px;color:var(--mut);line-height:1.3}
+.bt{margin:10px 0 0;padding-top:8px;border-top:1px solid var(--line);font-size:13px;color:var(--mut)}
+.fun{margin:16px 0 0;font-size:14px;color:var(--mut)}
+.filters{display:flex;flex-wrap:wrap;gap:8px 14px;margin:0 0 16px}
+.seg{display:flex;flex-wrap:wrap;gap:4px}
+.seg button{font:600 14px Inter;min-height:38px;padding:0 11px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:6px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+.block{margin-bottom:30px}
+.board{background:#1a0d0e;border-radius:12px;padding:14px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 18px}
 .brow{display:grid;grid-template-columns:2ch 4.2ch minmax(0,1fr) 3ch;gap:8px;align-items:center;color:#f3e7d3}
 .brow i{font-style:normal;color:#9c8a80;font-size:13px}
-.brow .num{font-size:26px;font-weight:700;letter-spacing:.06em;color:var(--gold)}
-.brow .bar{height:8px;background:#3a2425;border-radius:4px;overflow:hidden}.brow .bar>div{height:100%;background:linear-gradient(90deg,#e7b52c,#ffda73)}
+.brow .num{font-size:24px;font-weight:700;letter-spacing:.06em;color:var(--gold)}
+.brow .bar{height:7px;background:#3a2425;border-radius:4px;overflow:hidden}.brow .bar>div{height:100%;background:var(--gold)}
 .brow em{font-style:normal;text-align:right;font-size:14px}
-.board h3{grid-column:1/-1;margin:0 0 6px;font:600 14px Inter;color:#d8c6b8}
-.filters{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(5vw,16px)}
-.filters .wrap{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center}
-.seg{display:flex;flex-wrap:wrap;gap:4px}
-.seg button{font:600 14px Inter;min-height:40px;padding:0 12px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:6px;cursor:pointer}
-.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-.lab{font-size:13px;color:var(--mut)}
-h2{font-size:clamp(26px,3vw,34px);line-height:1.1;margin:0 0 6px;text-wrap:balance}
-.sub{color:var(--mut);margin:0 0 18px;max-width:75ch}
-section{border-bottom:1px solid var(--line)}
-.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
 table{border-collapse:collapse;width:100%;font-size:15px}
 th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:left}th{font-size:13px;color:var(--mut);font-weight:600}
 td.r,th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
-.heat td{text-align:center;font-variant-numeric:tabular-nums;font-size:14px;padding:8px 4px}
+.heat td{text-align:center;font-variant-numeric:tabular-nums;font-size:14px;padding:7px 4px}
 .chip{display:inline-block;font:700 18px "Barlow Condensed";letter-spacing:.05em;padding:1px 7px;border-radius:4px;background:var(--card);border:1px solid var(--line);margin:2px 3px 2px 0}
-.op{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:baseline}
-.hrow{display:grid;grid-template-columns:9em minmax(0,1fr) 5em;gap:10px;align-items:center;margin:6px 0;font-size:15px}
+.op{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.hrow{display:grid;grid-template-columns:7.5em minmax(0,1fr) 4em;gap:10px;align-items:center;margin:7px 0;font-size:15px}
 .hrow .t{height:14px;background:var(--line);border-radius:3px;position:relative}.hrow .t>div{height:100%;background:var(--red);border-radius:3px}
 .hrow .t>s{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--gold)}
-.fig{position:relative;min-height:300px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig{position:relative;min-height:260px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
 .scroll{overflow-x:auto}
-input[type=text]{font:700 22px "Barlow Condensed";letter-spacing:.1em;width:7ch;padding:6px 10px;border:2px solid var(--ink);border-radius:6px;background:var(--bg);color:var(--ink)}
-select{font:15px Inter;min-height:40px;padding:0 8px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
-.note{font-size:14px;color:var(--mut)}
-.caveat{background:var(--card);border-left:0;padding:14px 16px;border-radius:8px;font-size:15px}
-.picks{background:var(--card);border-bottom:1px solid var(--line)}
-.pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
-.pcard{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px 16px;border-top:5px solid var(--c)}
-.pcard h3{margin:0 0 6px;font:600 16px Inter}
-.pnums{display:flex;gap:10px;flex-wrap:wrap;margin:4px 0 8px}
-.pnums b{font:700 40px/1 "Barlow Condensed";letter-spacing:.08em;padding:6px 12px;border-radius:8px;background:#1a0d0e;color:var(--gold)}
-.pcard p{margin:2px 0;font-size:14px;color:var(--mut)}
-.pcard .bt{margin-top:10px;padding-top:8px;border-top:1px solid var(--line);color:var(--ink)}
-@media(max-width:860px){.pgrid{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:860px){.hero,.grid2{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.board{grid-template-columns:minmax(0,1fr)}table{font-size:13px}.hrow{grid-template-columns:7em minmax(0,1fr) 4em}}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:20px}
+.kpi{background:var(--card);border-radius:10px;padding:12px}.kpi b{display:block;font:700 30px/1 "Barlow Condensed";color:var(--red)}.kpi span{font-size:13px;color:var(--mut)}
+input[type=text]{font:700 26px "Barlow Condensed";letter-spacing:.12em;width:6.5ch;padding:6px 10px;border:2px solid var(--ink);border-radius:8px;background:var(--bg);color:var(--ink)}
+.note{font-size:13px;color:var(--mut)}
+ul.plain{padding-left:18px;margin:6px 0}ul.plain li{margin:4px 0}
+@media(max-width:820px){.cards,.grid2{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.board{grid-template-columns:minmax(0,1fr)}table{font-size:13px}.pk b{font-size:40px}}
 </style></head><body>
-<section class="band picks" id="picks"><div class="wrap">
- <h2 id="pickH">Pattern picks for the next draw</h2>
- <p class="sub">Two numbers per operator that scored highest on past patterns: total hits for that operator, hits on the same weekday as the next draw, hits in the last 6 months, plus a small bonus for common digits in each position. One pick per operator always has a one-pair shape (like 1123). Every number still has the same 1 in 10,000 chance per prize slot. The backtest line in each card runs this exact method before every past draw: its hit rate is about the same as a random number's, so treat these as a summary of history, not a prediction.</p>
- <div class="pgrid" id="pgrid"></div>
-</div></section>
-<header class="band"><div class="wrap hero">
- <div>
-  <h1 id="title">Two years of 4D draws, re-tallied</h1>
-  <p id="lede">Da Ma Cai 1+3D, Magnum 4D and Sports Toto 4D results from 4dmoon.com, loading…</p>
-  <div class="kpis" id="kpis"></div>
+<header><div class="wrap"><h1>4D Picks</h1><p id="upd">Da Ma Cai · Magnum · Sports Toto</p></div></header>
+<nav aria-label="Sections"><div class="wrap">
+ <a href="#picks">Picks</a><a href="#top">Top numbers</a><a href="#digits">Digits</a><a href="#days">By day</a><a href="#search">Search</a><a href="#about">About</a>
+</div></nav>
+<main class="wrap">
+<section class="view" id="v-picks">
+ <h2 id="pickH">Next draw</h2>
+ <p class="sub">2 picks per operator. First pick has a pair (like 1123).</p>
+ <div class="cards" id="pgrid"></div>
+ <p class="fun">Just for fun: every number has equal odds.</p>
+</section>
+<section class="view" id="v-top">
+ <div class="filters" data-f></div>
+ <div class="block"><h2>Most drawn</h2><p class="sub">Top 20 numbers.</p><div class="board" id="board"></div></div>
+ <div class="block"><h2>Long overdue</h2><p class="sub">Drawn 2+ times, not seen for longest.</p><div class="scroll"><table id="cold"></table></div><p class="note" id="never"></p></div>
+</section>
+<section class="view" id="v-digits">
+ <div class="filters" data-f></div>
+ <div class="grid2">
+  <div class="block"><h2>Digit by position</h2><p class="sub">Fair = 10%. Darker = more.</p><div class="scroll"><table class="heat" id="heat"></table></div></div>
+  <div class="block"><h2>Number shapes</h2><p class="sub">Gold line = expected.</p><div id="shapes"></div></div>
+  <div class="block"><h2>Top digit groups</h2><p class="sub">Same digits, any order.</p><div class="scroll"><table id="perm"></table></div></div>
+  <div class="block"><h2>Digit sum</h2><p class="sub">Bars = actual. Line = expected.</p><div class="fig"><svg id="sum" role="img" aria-label="Digit sum chart"></svg></div></div>
  </div>
- <div class="board" id="board"><h3>Loading results…</h3></div>
-</div></header>
-<div class="filters"><div class="wrap">
- <div><div class="lab">Operator</div><div class="seg" id="fOp"></div></div>
- <div><div class="lab">Prize tier</div><div class="seg" id="fTier"></div></div>
- <div><div class="lab">Period</div><div class="seg" id="fPer"></div></div>
-</div></div>
-<main>
-<section class="band"><div class="wrap grid2">
- <div><h2 id="hotH">Most drawn numbers</h2><p class="sub">Every 4D number in the selection, ranked by how often it came up. With about 10,000 possible numbers, most appear 0 to 3 times.</p><div class="scroll"><table id="hot"></table></div></div>
- <div><h2>Overdue numbers</h2><p class="sub">Frequently drawn numbers (2 or more hits) that have gone longest without appearing.</p><div class="scroll"><table id="cold"></table></div><p class="note" id="never"></p></div>
-</div></section>
-<section class="band"><div class="wrap grid2">
- <div><h2>Digits by position</h2><p class="sub">Share of each digit 0 to 9 in each of the four positions. A fair draw gives 10% everywhere; darker cells are above that.</p><div class="scroll"><table class="heat" id="heat"></table></div><p class="note" id="digitNote"></p></div>
- <div><h2>Number shapes</h2><p class="sub">How often a number had all-different digits, a pair, two pairs, a triple or four of a kind. The gold mark is the expected share for random draws.</p><div id="shapes"></div></div>
-</div></section>
-<section class="band"><div class="wrap grid2">
- <div><h2>Top digit combinations</h2><p class="sub">Numbers grouped by their digits in any order (the iBox / permutation group). 1234, 4321 and 2143 all count as 1234.</p><div class="scroll"><table id="perm"></table></div></div>
- <div><h2>Sum of the four digits</h2><p class="sub">Bars are the observed share for each digit sum 0 to 36; the line is the expected share for random draws.</p><div class="fig"><svg id="sum" role="img" aria-label="Digit sum distribution"></svg></div></div>
-</div></section>
-<section class="band"><div class="wrap">
- <h2>By weekday, month and year</h2><p class="sub">Draw counts, most drawn numbers and the strongest digit for each slice of the calendar.</p>
- <div class="seg" id="fGroup" style="margin-bottom:14px"></div>
- <div class="scroll"><table id="cal"></table></div>
-</div></section>
-<section class="band"><div class="wrap grid2">
- <div><h2>Same number, same day</h2><p class="sub">Days when one number was drawn by two or more operators, any tier.</p><div class="scroll"><table id="cross"></table></div></div>
- <div><h2>Quick repeats</h2><p class="sub">Numbers that came back within 7 days of an earlier hit (same operator filter).</p><div class="scroll"><table id="rep"></table></div></div>
-</div></section>
-<section class="band"><div class="wrap">
- <h2>Look up a number</h2><p class="sub">Every hit for a 4D number in the full two years, plus hits for any arrangement of its digits.</p>
- <label class="lab" for="q">4D number</label><br><input id="q" type="text" inputmode="numeric" maxlength="4" value="">
+</section>
+<section class="view" id="v-days">
+ <div class="filters" data-f></div>
+ <div class="seg" id="fGroup" style="margin-bottom:12px"></div>
+ <div class="block scroll"><table id="cal"></table></div>
+ <div class="grid2">
+  <div class="block"><h2>Same day, 2 operators</h2><div class="scroll"><table id="cross"></table></div></div>
+  <div class="block"><h2>Back within 7 days</h2><div class="scroll"><table id="rep"></table></div></div>
+ </div>
+</section>
+<section class="view" id="v-search">
+ <h2>Search a number</h2><p class="sub">All hits, plus same digits in any order.</p>
+ <input id="q" type="text" inputmode="numeric" maxlength="4" aria-label="4D number" placeholder="1234">
  <div id="look" style="margin-top:14px"></div>
-</div></section>
-<section class="band"><div class="wrap">
- <h2>How this was made</h2>
- <p class="caveat">4D draws are random. Every number has the same chance each draw, and past frequency does not predict future results; the differences above are what chance alone produces over a few hundred draws. Treat this as a record of what happened, not a forecast.</p>
- <p class="note" id="method"></p>
-</div></section>
+</section>
+<section class="view" id="v-about">
+ <h2>About</h2>
+ <div class="kpis" id="kpis"></div>
+ <div class="block"><h3>How picks work</h3><ul class="plain">
+  <li>Score = total hits + 2 × same-weekday hits + 1.5 × last-6-month hits + common digits.</li>
+  <li>Pick 1: best number with a pair. Pick 2: best other number.</li></ul></div>
+ <div class="block"><h3>Backtest</h3><p class="sub" id="btIntro"></p><div class="scroll"><table id="btT"></table></div></div>
+ <div class="block"><h3>Data</h3><p class="note" id="method"></p></div>
+</section>
 </main>
 <script>
 {
 const OPS={DMC:['Da Ma Cai','var(--dmc)'],MAG:['Magnum','var(--mag)'],TOTO:['Sports Toto','var(--toto)']};
-const TIERS={all:'All tiers',top:'1st–3rd',S:'Special',C:'Consolation'};
-const PERS={all:'All 2 years',y1:'Last 12 months',m6:'Last 6 months',m3:'Last 3 months'};
+const TIERS={all:'All prizes',top:'1st–3rd',S:'Special',C:'Consolation'};
+const PERS={all:'2 years',y1:'12 mo',m6:'6 mo',m3:'3 mo'};
 const WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const VIEWS=['picks','top','digits','days','search','about'];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const st={op:'all',tier:'all',per:'all',grp:'wd'};
-try{const s=JSON.parse(localStorage.getItem('4dst')||'{}');Object.assign(st,s)}catch(e){}
+try{Object.assign(st,JSON.parse(localStorage.getItem('4dst')||'{}'))}catch(e){}
 let HITS=[],DRAWS=[],LAST='',BT=null;
 const fmt=d=>{const[y,m,dd]=d.split('-');return +dd+' '+MO[m-1]+' '+y};
 const dayIdx=d=>new Date(d+'T00:00:00Z').getUTCDay();
 const daysBetween=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5);
-const shape=n=>{const c={};for(const x of n)c[x]=(c[x]||0)+1;const v=Object.values(c).sort((a,b)=>b-a).join('');return {4:'Four of a kind',31:'Triple',22:'Two pairs',211:'One pair',1111:'All different'}[v]};
-const EXP_SH={'All different':.504,'One pair':.432,'Two pairs':.027,'Triple':.036,'Four of a kind':.001};
+const shape=n=>{const c={};for(const x of n)c[x]=(c[x]||0)+1;const v=Object.values(c).sort((a,b)=>b-a).join('');return {4:'Four same',31:'Triple',22:'Two pairs',211:'One pair',1111:'All different'}[v]};
+const EXP_SH={'All different':.504,'One pair':.432,'Two pairs':.027,'Triple':.036,'Four same':.001};
 const EXP_SUM=(()=>{const a=Array(37).fill(0);for(let i=0;i<1e4;i++){const s=String(i).padStart(4,'0');a[[...s].reduce((x,y)=>x+ +y,0)]++}return a.map(x=>x/1e4)})();
 const key=n=>[...n].sort().join('');
-function seg(id,opts,k){const el=document.getElementById(id);el.innerHTML=Object.entries(opts).map(([v,l])=>`<button data-v="${v}" aria-pressed="${st[k]===v}">${esc(l)}</button>`).join('');el.onclick=e=>{const b=e.target.closest('button');if(!b)return;st[k]=b.dataset.v;try{localStorage.setItem('4dst',JSON.stringify(st))}catch(_){}for(const x of el.children)x.setAttribute('aria-pressed',x.dataset.v===st[k]);render()}}
-function sel(){let from='0000';if(st.per!=='all'){const d=new Date(LAST+'T00:00:00Z');d.setUTCMonth(d.getUTCMonth()-({y1:12,m6:6,m3:3})[st.per]);from=d.toISOString().slice(0,10)}
- return HITS.filter(h=>h.d>from&&(st.op==='all'||h.o===st.op)&&(st.tier==='all'||(st.tier==='top'?h.t<='3':h.t===st.tier)))}
 const count=arr=>{const m=new Map();for(const x of arr)m.set(x,(m.get(x)||0)+1);return [...m].sort((a,b)=>b[1]-a[1]||(a[0]<b[0]?-1:1))};
 const tierName=t=>({1:'1st',2:'2nd',3:'3rd',S:'Special',C:'Consolation'})[t];
 const opDot=o=>`<span class="op" style="background:${OPS[o][1]}"></span>${OPS[o][0]}`;
-function render(){
- const H=sel(),n=H.length;const draws=new Set(H.map(h=>h.d+h.o)).size;
- const byNum=new Map();for(const h of H){let r=byNum.get(h.n);if(!r)byNum.set(h.n,r={n:h.n,c:0,last:h.d,hits:[]});r.c++;if(h.d>r.last)r.last=h.d;r.hits.push(h)}
- const ranked=[...byNum.values()].sort((a,b)=>b.c-a.c||(b.last>a.last?1:-1));
- const top=ranked.slice(0,20),mx=top[0]?top[0].c:1;
- document.getElementById('kpis').innerHTML=[[draws,'draws in selection'],[n.toLocaleString(),'numbers drawn'],[byNum.size.toLocaleString(),'different numbers seen'],[top[0]?top[0].n:'–','most drawn ('+(top[0]?top[0].c:0)+'×)']].map(([b,s])=>`<div class="kpi"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
- document.getElementById('board').innerHTML=`<h3>Top 20 · ${esc(OPS[st.op]?OPS[st.op][0]:'All three operators')} · ${esc(TIERS[st.tier])} · ${esc(PERS[st.per])}</h3>`+top.map((r,i)=>`<div class="brow"><i>${i+1}</i><span class="num">${r.n}</span><div class="bar"><div style="width:${r.c/mx*100}%"></div></div><em>${r.c}×</em></div>`).join('');
- document.getElementById('hot').innerHTML='<tr><th>#</th><th>Number</th><th class="r">Hits</th><th>Last drawn</th><th>Operators</th></tr>'+ranked.slice(0,30).map((r,i)=>{const ops=[...new Set(r.hits.map(h=>h.o))];return `<tr><td>${i+1}</td><td><span class="chip">${r.n}</span></td><td class="r">${r.c}</td><td>${fmt(r.last)}</td><td>${ops.map(o=>`<span class="op" title="${OPS[o][0]}" style="background:${OPS[o][1]}"></span>`).join('')}</td></tr>`}).join('');
- const cold=ranked.filter(r=>r.c>=2).sort((a,b)=>a.last<b.last?-1:1).slice(0,15);
- document.getElementById('cold').innerHTML='<tr><th>Number</th><th class="r">Hits</th><th>Last drawn</th><th class="r">Days since</th></tr>'+cold.map(r=>`<tr><td><span class="chip">${r.n}</span></td><td class="r">${r.c}</td><td>${fmt(r.last)}</td><td class="r">${daysBetween(r.last,LAST)}</td></tr>`).join('');
- document.getElementById('never').textContent=`${(10000-byNum.size).toLocaleString()} of the 10,000 numbers never came up in this selection.`;
- // position heatmap
- const pos=[0,1,2,3].map(()=>Array(10).fill(0));for(const h of H)for(let i=0;i<4;i++)pos[i][h.n[i]]++;
- let mxDev=[0,'',0];
- document.getElementById('heat').innerHTML='<tr><th>Digit</th>'+['1st','2nd','3rd','4th'].map(p=>`<th style="text-align:center">${p} digit</th>`).join('')+'<th style="text-align:center">Overall</th></tr>'+[...Array(10).keys()].map(d=>{const tot=pos.reduce((a,p)=>a+p[d],0)/(4*n||1);return `<tr><td><b class="num" style="font-size:20px">${d}</b></td>`+pos.map((p,i)=>{const v=p[d]/(n||1);const dev=v-.1;if(Math.abs(dev)>Math.abs(mxDev[0]))mxDev=[dev,d,i];const a=Math.min(1,Math.max(0,dev/.02));return `<td style="background:rgba(163,22,28,${(a*.55).toFixed(2)})">${(v*100).toFixed(1)}%</td>`}).join('')+`<td>${(tot*100).toFixed(1)}%</td></tr>`}).join('');
- const se=n?Math.sqrt(.09/n)*100:0;
- document.getElementById('digitNote').textContent=n?`Biggest gap from 10%: digit ${mxDev[1]} in position ${mxDev[2]+1}, at ${((.1+mxDev[0])*100).toFixed(1)}%. With ${n.toLocaleString()} numbers, chance alone moves a cell by about ±${(2*se).toFixed(1)} points.`:'';
- // shapes
- const sh=count(H.map(h=>shape(h.n)));const shm=Object.fromEntries(sh);
- document.getElementById('shapes').innerHTML=Object.keys(EXP_SH).map(k=>{const v=(shm[k]||0)/(n||1);const sc=60;return `<div class="hrow"><span>${k}</span><div class="t"><div style="width:${Math.min(100,v*100/sc*100)}%"></div><s style="left:${EXP_SH[k]*100/sc*100}%"></s></div><span class="r" style="text-align:right">${(v*100).toFixed(1)}%</span></div>`}).join('')+`<p class="note">Bar scale runs to 60%. Expected: all different 50.4%, one pair 43.2%, triple 3.6%, two pairs 2.7%, four of a kind 0.1%.</p>`;
- // perms
- const pc=count(H.map(h=>key(h.n))).slice(0,15);
- document.getElementById('perm').innerHTML='<tr><th>Digits</th><th class="r">Hits</th><th>Ways</th><th>Numbers drawn</th></tr>'+pc.map(([k,c])=>{const ns=count(H.filter(h=>key(h.n)===k).map(h=>h.n));const ways=24/Object.values([...k].reduce((m,x)=>(m[x]=(m[x]||0)+1,m),{})).reduce((a,x)=>a*[1,1,2,6,24][x],1);return `<tr><td><span class="chip">${k}</span></td><td class="r">${c}</td><td class="r">${ways}</td><td style="font-size:14px">${ns.map(([x,y])=>x+(y>1?' ×'+y:'')).join(', ')}</td></tr>`}).join('')+'<tr><td colspan="4" class="note">Groups with more arrangements (up to 24) naturally collect more hits.</td></tr>';
- // sums
- const sums=Array(37).fill(0);for(const h of H)sums[[...h.n].reduce((a,b)=>a+ +b,0)]++;
- drawSum.data=sums.map(x=>x/(n||1));drawSum();
- // calendar
- const G={wd:[WD,h=>dayIdx(h.d)],mo:[MO,h=>+h.d.slice(5,7)-1],yr:[null,h=>h.d.slice(0,4)]}[st.grp];
- const groups=new Map();for(const h of H){const g=G[1](h);if(!groups.has(g))groups.set(g,[]);groups.get(g).push(h)}
- const gk=[...groups.keys()].sort((a,b)=>a<b?-1:1);
- document.getElementById('cal').innerHTML=`<tr><th>${{wd:'Weekday',mo:'Month',yr:'Year'}[st.grp]}</th><th class="r">Draws</th><th class="r">Numbers</th><th>Most drawn numbers</th><th>Top digit</th><th>Top 1st digit</th><th class="r">Avg digit sum</th></tr>`+gk.map(g=>{const a=groups.get(g);const dr=new Set(a.map(h=>h.d+h.o)).size;const tn=count(a.map(h=>h.n)).slice(0,4);const dg=count(a.flatMap(h=>[...h.n]))[0];const f=count(a.map(h=>h.n[0]))[0];const avg=a.reduce((s,h)=>s+[...h.n].reduce((x,y)=>x+ +y,0),0)/a.length;return `<tr><td><b>${G[0]?G[0][g]:g}</b></td><td class="r">${dr}</td><td class="r">${a.length}</td><td>${tn.map(([x,c])=>`<span class="chip">${x}</span><span class="note">${c}×</span> `).join('')}</td><td>${dg[0]} <span class="note">${(dg[1]/(a.length*4)*100).toFixed(1)}%</span></td><td>${f[0]} <span class="note">${(f[1]/a.length*100).toFixed(1)}%</span></td><td class="r">${avg.toFixed(2)}</td></tr>`}).join('')+'<tr><td colspan="7" class="note">Expected digit share is 10% and expected average digit sum is 18.00.</td></tr>';
- // cross operator
- const byDay=new Map();for(const h of H){const k=h.d+'|'+h.n;if(!byDay.has(k))byDay.set(k,[]);byDay.get(k).push(h)}
- const cross=[...byDay.values()].filter(a=>new Set(a.map(h=>h.o)).size>1).sort((a,b)=>a[0].d<b[0].d?1:-1);
- document.getElementById('cross').innerHTML=`<tr><th>Date</th><th>Number</th><th>Drawn by</th></tr>`+(cross.slice(0,15).map(a=>`<tr><td style="white-space:nowrap">${fmt(a[0].d)}</td><td><span class="chip">${a[0].n}</span></td><td style="font-size:14px">${a.map(h=>opDot(h.o)+' '+tierName(h.t)).join('<br>')}</td></tr>`).join('')||'<tr><td colspan="3">None in this selection.</td></tr>')+`<tr><td colspan="3" class="note">${cross.length} such days in total.</td></tr>`;
- // repeats
- const rep=[];for(const r of byNum.values()){const ds=[...new Set(r.hits.map(h=>h.d))].sort();for(let i=1;i<ds.length;i++){const g=daysBetween(ds[i-1],ds[i]);if(g<=7)rep.push([r.n,ds[i-1],ds[i],g])}}
- rep.sort((a,b)=>a[2]<b[2]?1:-1);
- document.getElementById('rep').innerHTML=`<tr><th>Number</th><th>First</th><th>Again</th><th class="r">Gap</th></tr>`+(rep.slice(0,15).map(r=>`<tr><td><span class="chip">${r[0]}</span></td><td>${fmt(r[1])}</td><td>${fmt(r[2])}</td><td class="r">${r[3]} d</td></tr>`).join('')||'<tr><td colspan="4">None in this selection.</td></tr>')+`<tr><td colspan="4" class="note">${rep.length} quick repeats in total.</td></tr>`;
- look();
-}
+function segHTML(opts,k){return `<div class="seg" data-k="${k}">`+Object.entries(opts).map(([v,l])=>`<button data-v="${v}" aria-pressed="${st[k]===v}">${esc(l)}</button>`).join('')+'</div>'}
+function bindSeg(el){el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const k=b.parentElement.dataset.k;st[k]=b.dataset.v;try{localStorage.setItem('4dst',JSON.stringify(st))}catch(_){}document.querySelectorAll(`.seg[data-k="${k}"] button`).forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===st[k]));render()})}
+for(const f of document.querySelectorAll('[data-f]')){f.innerHTML=segHTML({all:'All',DMC:'Da Ma Cai',MAG:'Magnum',TOTO:'Toto'},'op')+segHTML(TIERS,'tier')+segHTML(PERS,'per');bindSeg(f)}
+const fg=document.getElementById('fGroup');fg.outerHTML=segHTML({wd:'Weekday',mo:'Month',yr:'Year'},'grp').replace('<div class="seg"','<div class="seg" id="fGroup" style="margin-bottom:12px"');bindSeg(document.getElementById('fGroup'));
+function route(){const v=VIEWS.includes(location.hash.slice(1))?location.hash.slice(1):'picks';for(const x of VIEWS)document.getElementById('v-'+x).classList.toggle('on',x===v);for(const a of document.querySelectorAll('nav a')){if(a.getAttribute('href')==='#'+v){a.setAttribute('aria-current','page');a.scrollIntoView({block:'nearest',inline:'nearest'})}else a.removeAttribute('aria-current')}if(v==='digits')drawSum()}
+addEventListener('hashchange',()=>{route();scrollTo(0,0)});route();
+function sel(){let from='0000';if(st.per!=='all'){const d=new Date(LAST+'T00:00:00Z');d.setUTCMonth(d.getUTCMonth()-({y1:12,m6:6,m3:3})[st.per]);from=d.toISOString().slice(0,10)}
+ return HITS.filter(h=>h.d>from&&(st.op==='all'||h.o===st.op)&&(st.tier==='all'||(st.tier==='top'?h.t<='3':h.t===st.tier)))}
 function picks(){
  const now=new Date(Date.now()+8*36e5);let nd=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate()));
  const ymd=d=>d.toISOString().slice(0,10);
@@ -191,18 +151,53 @@ function picks(){
  while(![0,3,6].includes(nd.getUTCDay())||ymd(nd)<=LAST)nd.setUTCDate(nd.getUTCDate()+1);
  const wd=nd.getUTCDay(),nds=ymd(nd);
  const six=new Date(LAST+'T00:00:00Z');six.setUTCMonth(six.getUTCMonth()-6);const sixs=ymd(six);
- document.getElementById('pickH').textContent=`Pattern picks for the next draw: ${WD[wd]} ${fmt(nds)}`;
+ document.getElementById('pickH').textContent=`Next draw: ${WD[wd]} ${fmt(nds)}`;
  document.getElementById('pgrid').innerHTML=Object.keys(OPS).map(o=>{
   const H=HITS.filter(h=>h.o===o);const pos=[0,1,2,3].map(()=>Array(10).fill(0));for(const h of H)for(let i=0;i<4;i++)pos[i][h.n[i]]++;
   const sc=new Map();for(const h of H){let r=sc.get(h.n);if(!r)sc.set(h.n,r={n:h.n,t:0,w:0,r:0,last:h.d});r.t++;if(dayIdx(h.d)===wd)r.w++;if(h.d>sixs)r.r++;if(h.d>r.last)r.last=h.d}
   const tot=H.length||1;
   const list=[...sc.values()].map(r=>{r.p=[...r.n].reduce((a,d,i)=>a+pos[i][d]/tot*10,0);r.s=r.t+2*r.w+1.5*r.r+r.p;return r}).sort((a,b)=>b.s-a.s||(b.last>a.last?1:-1));
   const pair=list.find(r=>shape(r.n)==='One pair')||list[0];const top=[pair,list.find(r=>key(r.n)!==key(pair.n))].filter(Boolean);
-  const yr=n=>{const c={};for(const h of H)if(h.n===n){const y=h.d.slice(0,4);c[y]=(c[y]||0)+1}return Object.entries(c).sort().map(([y,v])=>y+': '+v).join(', ')};
-  return `<div class="pcard" style="--c:${OPS[o][1]}"><h3>${OPS[o][0]}</h3><div class="pnums">${top.map(r=>`<b>${r.n}</b>`).join('')}</div>${top.map((r,i)=>`<p><b>${r.n}</b>${i===0&&shape(r.n)==='One pair'?' (one pair)':''}: ${r.t} hits (${yr(r.n)}), ${r.w} on ${WD[wd]}, ${r.r} in last 6 months, last on ${fmt(r.last)}</p>`).join('')}${btLine(o)}</div>`}).join('')}
-function btLine(o){const b=BT&&BT.ops&&BT.ops[o];if(!b)return '';const rate=b.picks?b.hits/b.picks*100:0,exp=BT.expected*100;return `<p class="bt">Backtest ${esc(fmt(BT.from))} to ${esc(fmt(BT.to))}: this method's picks were drawn ${b.hits} time${b.hits===1?'':'s'} in ${b.picks} tries (${rate.toFixed(2)}%), with ${b.top3} 1st to 3rd prize win${b.top3===1?'':'s'}. A random number scores ${exp.toFixed(2)}%.</p>`}
-function drawSum(){const s=document.getElementById('sum'),W=s.clientWidth,Hh=s.clientHeight,d=drawSum.data||[];if(!W)return;
- const p={l:34,r:8,t:10,b:28},iw=W-p.l-p.r,ih=Hh-p.t-p.b,m=Math.max(...d,...EXP_SUM)*1.1||1,bw=iw/37;
+  const b=BT&&BT.ops&&BT.ops[o];
+  return `<div class="card" style="--c:${OPS[o][1]}"><h3>${OPS[o][0]}</h3>${top.map(r=>`<div class="pk"><b>${r.n}</b><span>${r.t} hits · ${r.w} on ${WD[wd]}<br>last ${fmt(r.last)}</span></div>`).join('')}${b?`<p class="bt">Past hit rate ${(b.hits/b.picks*100).toFixed(2)}% · random ${(BT.expected*100).toFixed(2)}%</p>`:''}</div>`}).join('')}
+function about(){
+ const ds=DRAWS.map(r=>r.d).sort();
+ document.getElementById('kpis').innerHTML=[[DRAWS.length,'draws'],[HITS.length.toLocaleString(),'numbers'],[new Set(HITS.map(h=>h.n)).size.toLocaleString(),'different numbers'],[fmt(LAST),'latest draw']].map(([b,s])=>`<div class="kpi"><b>${esc(b)}</b><span>${s}</span></div>`).join('');
+ document.getElementById('method').textContent=`Results from 4dmoon.com, ${fmt(ds[0])} to ${fmt(LAST)}. All 23 prize numbers per draw. Updated every night.`;
+ if(!BT)return;
+ document.getElementById('btIntro').textContent=`We ran the picks before every draw from ${fmt(BT.from)} to ${fmt(BT.to)}. Result: no better than random.`;
+ document.getElementById('btT').innerHTML='<tr><th>Operator</th><th class="r">Picks</th><th class="r">Hits</th><th class="r">Hit rate</th><th class="r">1st–3rd</th></tr>'+Object.keys(OPS).map(o=>{const b=BT.ops[o];return b?`<tr><td>${opDot(o)}</td><td class="r">${b.picks}</td><td class="r">${b.hits}</td><td class="r">${(b.hits/b.picks*100).toFixed(2)}%</td><td class="r">${b.top3}</td></tr>`:''}).join('')+`<tr><td colspan="5" class="note">Random number: ${(BT.expected*100).toFixed(2)}%</td></tr>`}
+function render(){
+ const H=sel(),n=H.length;
+ const byNum=new Map();for(const h of H){let r=byNum.get(h.n);if(!r)byNum.set(h.n,r={n:h.n,c:0,last:h.d,hits:[]});r.c++;if(h.d>r.last)r.last=h.d;r.hits.push(h)}
+ const ranked=[...byNum.values()].sort((a,b)=>b.c-a.c||(b.last>a.last?1:-1));
+ const top=ranked.slice(0,20),mx=top[0]?top[0].c:1;
+ document.getElementById('board').innerHTML=top.map((r,i)=>`<div class="brow"><i>${i+1}</i><span class="num">${r.n}</span><div class="bar"><div style="width:${r.c/mx*100}%"></div></div><em>${r.c}×</em></div>`).join('');
+ const cold=ranked.filter(r=>r.c>=2).sort((a,b)=>a.last<b.last?-1:1).slice(0,10);
+ document.getElementById('cold').innerHTML='<tr><th>Number</th><th class="r">Hits</th><th>Last</th><th class="r">Days</th></tr>'+cold.map(r=>`<tr><td><span class="chip">${r.n}</span></td><td class="r">${r.c}</td><td>${fmt(r.last)}</td><td class="r">${daysBetween(r.last,LAST)}</td></tr>`).join('');
+ document.getElementById('never').textContent=`${(10000-byNum.size).toLocaleString()} numbers never drawn.`;
+ const pos=[0,1,2,3].map(()=>Array(10).fill(0));for(const h of H)for(let i=0;i<4;i++)pos[i][h.n[i]]++;
+ document.getElementById('heat').innerHTML='<tr><th>Digit</th>'+['1st','2nd','3rd','4th'].map(p=>`<th style="text-align:center">${p}</th>`).join('')+'</tr>'+[...Array(10).keys()].map(d=>`<tr><td><b class="num" style="font-size:20px">${d}</b></td>`+pos.map(p=>{const v=p[d]/(n||1);const a=Math.min(1,Math.max(0,(v-.1)/.02));return `<td style="background:rgba(163,22,28,${(a*.55).toFixed(2)})">${(v*100).toFixed(1)}%</td>`}).join('')+'</tr>').join('');
+ const shm=Object.fromEntries(count(H.map(h=>shape(h.n))));
+ document.getElementById('shapes').innerHTML=Object.keys(EXP_SH).map(k=>{const v=(shm[k]||0)/(n||1);return `<div class="hrow"><span>${k}</span><div class="t"><div style="width:${Math.min(100,v/.6*100)}%"></div><s style="left:${EXP_SH[k]/.6*100}%"></s></div><span style="text-align:right">${(v*100).toFixed(1)}%</span></div>`}).join('');
+ const pc=count(H.map(h=>key(h.n))).slice(0,10);
+ document.getElementById('perm').innerHTML='<tr><th>Digits</th><th class="r">Hits</th><th>Top forms</th></tr>'+pc.map(([k,c])=>{const ns=count(H.filter(h=>key(h.n)===k).map(h=>h.n)).slice(0,4);return `<tr><td><span class="chip">${k}</span></td><td class="r">${c}</td><td style="font-size:14px">${ns.map(([x,y])=>x+(y>1?' ×'+y:'')).join(', ')}</td></tr>`}).join('');
+ const sums=Array(37).fill(0);for(const h of H)sums[[...h.n].reduce((a,b)=>a+ +b,0)]++;
+ drawSum.data=sums.map(x=>x/(n||1));drawSum();
+ const G={wd:[WD,h=>dayIdx(h.d)],mo:[MO,h=>+h.d.slice(5,7)-1],yr:[null,h=>h.d.slice(0,4)]}[st.grp];
+ const groups=new Map();for(const h of H){const g=G[1](h);if(!groups.has(g))groups.set(g,[]);groups.get(g).push(h)}
+ const gk=[...groups.keys()].sort((a,b)=>a<b?-1:1);
+ document.getElementById('cal').innerHTML=`<tr><th>${{wd:'Day',mo:'Month',yr:'Year'}[st.grp]}</th><th class="r">Draws</th><th>Top numbers</th><th>Top digit</th></tr>`+gk.map(g=>{const a=groups.get(g);const dr=new Set(a.map(h=>h.d+h.o)).size;const tn=count(a.map(h=>h.n)).slice(0,3);const dg=count(a.flatMap(h=>[...h.n]))[0];return `<tr><td><b>${G[0]?G[0][g]:g}</b></td><td class="r">${dr}</td><td>${tn.map(([x,c])=>`<span class="chip">${x}</span>`).join('')}</td><td>${dg[0]} <span class="note">${(dg[1]/(a.length*4)*100).toFixed(1)}%</span></td></tr>`}).join('');
+ const byDay=new Map();for(const h of H){const k=h.d+'|'+h.n;if(!byDay.has(k))byDay.set(k,[]);byDay.get(k).push(h)}
+ const cross=[...byDay.values()].filter(a=>new Set(a.map(h=>h.o)).size>1).sort((a,b)=>a[0].d<b[0].d?1:-1);
+ document.getElementById('cross').innerHTML='<tr><th>Date</th><th>Number</th><th>Drawn by</th></tr>'+(cross.slice(0,10).map(a=>`<tr><td style="white-space:nowrap">${fmt(a[0].d)}</td><td><span class="chip">${a[0].n}</span></td><td style="font-size:14px">${a.map(h=>opDot(h.o)).join('<br>')}</td></tr>`).join('')||'<tr><td colspan="3">None.</td></tr>')+`<tr><td colspan="3" class="note">${cross.length} in total</td></tr>`;
+ const rep=[];for(const r of byNum.values()){const ds=[...new Set(r.hits.map(h=>h.d))].sort();for(let i=1;i<ds.length;i++){const g=daysBetween(ds[i-1],ds[i]);if(g<=7)rep.push([r.n,ds[i],g])}}
+ rep.sort((a,b)=>a[1]<b[1]?1:-1);
+ document.getElementById('rep').innerHTML='<tr><th>Number</th><th>Again on</th><th class="r">Gap</th></tr>'+(rep.slice(0,10).map(r=>`<tr><td><span class="chip">${r[0]}</span></td><td>${fmt(r[1])}</td><td class="r">${r[2]} d</td></tr>`).join('')||'<tr><td colspan="3">None.</td></tr>')+`<tr><td colspan="3" class="note">${rep.length} in total</td></tr>`;
+ look();
+}
+function drawSum(){const s=document.getElementById('sum'),W=s.clientWidth,Hh=s.clientHeight,d=drawSum.data||[];if(!W||!d.length)return;
+ const p={l:34,r:8,t:10,b:26},iw=W-p.l-p.r,ih=Hh-p.t-p.b,m=Math.max(...d,...EXP_SUM)*1.1||1,bw=iw/37;
  const y=v=>p.t+ih-v/m*ih;let o='';
  for(let t=0;t<=m;t+=.02)o+=`<line x1="${p.l}" x2="${W-p.r}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/><text x="${p.l-4}" y="${y(t)+4}" text-anchor="end" font-size="11" fill="var(--mut)">${Math.round(t*100)}%</text>`;
  d.forEach((v,i)=>o+=`<rect x="${p.l+i*bw+1}" y="${y(v)}" width="${Math.max(1,bw-2)}" height="${p.t+ih-y(v)}" fill="var(--red)"><title>Sum ${i}: ${(v*100).toFixed(2)}%</title></rect>`);
@@ -210,19 +205,19 @@ function drawSum(){const s=document.getElementById('sum'),W=s.clientWidth,Hh=s.c
  for(let i=0;i<=36;i+=(W<520?9:6))o+=`<text x="${p.l+i*bw+bw/2}" y="${Hh-8}" text-anchor="middle" font-size="11" fill="var(--mut)">${i}</text>`;
  s.innerHTML=o}
 const sumRO=new ResizeObserver(drawSum);sumRO.observe(document.getElementById('sum'));
-function look(){const q=document.getElementById('q').value.replace(/\D/g,'');const el=document.getElementById('look');if(q.length!==4){el.innerHTML='<p class="note">Type four digits to see every time that number, or any arrangement of its digits, was drawn.</p>';return}
+function look(){const q=document.getElementById('q').value.replace(/\D/g,'');const el=document.getElementById('look');if(q.length!==4){el.innerHTML='<p class="note">Type 4 digits.</p>';return}
  const ex=HITS.filter(h=>h.n===q).sort((a,b)=>a.d<b.d?1:-1),pm=HITS.filter(h=>h.n!==q&&key(h.n)===key(q)).sort((a,b)=>a.d<b.d?1:-1);
- const tb=a=>a.length?`<div class="scroll"><table class="stack"><tr><th>Date</th><th>Number</th><th>Operator</th><th>Prize</th></tr>${a.map(h=>`<tr><td>${WD[dayIdx(h.d)]} ${fmt(h.d)}</td><td><span class="chip">${h.n}</span></td><td>${opDot(h.o)}</td><td>${tierName(h.t)}</td></tr>`).join('')}</table></div>`:'<p class="note">No hits.</p>';
- el.innerHTML=`<p><b>${esc(q)}</b> was drawn ${ex.length} time${ex.length===1?'':'s'} across all operators and tiers.</p>${tb(ex)}<p style="margin-top:18px"><b>Other arrangements of ${esc(key(q))}</b>: ${pm.length} hit${pm.length===1?'':'s'}.</p>${tb(pm)}`}
+ const tb=a=>a.length?`<div class="scroll"><table><tr><th>Date</th><th>Number</th><th>Operator</th><th>Prize</th></tr>${a.map(h=>`<tr><td style="white-space:nowrap">${WD[dayIdx(h.d)]} ${fmt(h.d)}</td><td><span class="chip">${h.n}</span></td><td>${opDot(h.o)}</td><td>${tierName(h.t)}</td></tr>`).join('')}</table></div>`:'';
+ el.innerHTML=`<p><b>${esc(q)}</b>: ${ex.length} hit${ex.length===1?'':'s'}</p>${tb(ex)}<p style="margin-top:16px"><b>Same digits</b>: ${pm.length} hit${pm.length===1?'':'s'}</p>${tb(pm)}`}
 document.getElementById('q').addEventListener('input',look);
-seg('fOp',{all:'All',DMC:'Da Ma Cai',MAG:'Magnum',TOTO:'Sports Toto'},'op');seg('fTier',TIERS,'tier');seg('fPer',PERS,'per');seg('fGroup',{wd:'Weekday',mo:'Month',yr:'Year'},'grp');
 fetch('data.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{
  DRAWS=j.filter(r=>/^\d{4}-\d{2}-\d{2}$/.test(r.d)&&OPS[r.o]);
  for(const r of DRAWS){const add=(arr,t)=>(arr||[]).forEach(n=>{if(/^\d{4}$/.test(n))HITS.push({d:r.d,o:r.o,t,n})});add([r.p[0]],'1');add([r.p[1]],'2');add([r.p[2]],'3');add(r.s,'S');add(r.c,'C')}
- const ds=DRAWS.map(r=>r.d).sort();LAST=ds[ds.length-1];const first=ds[0];
- document.getElementById('lede').textContent=`Da Ma Cai 1+3D, Magnum 4D and Sports Toto 4D (West Malaysia), ${fmt(first)} to ${fmt(LAST)}: 1st to 3rd prize, special and consolation numbers from 4dmoon.com. Latest draw included: ${fmt(LAST)}.`;
- document.getElementById('method').textContent=`${DRAWS.length} operator draws on ${new Set(ds).size} draw days, ${HITS.length.toLocaleString()} numbers in total, collected from 4dmoon.com past results pages. Special draws (some Tuesdays) are included. Blank special slots (shown as ---- on the site) are skipped. The data is updated daily by a scheduled refresh.`;
- picks();render();fetch('backtest.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(b=>{BT=b;picks()}).catch(()=>{})}).catch(()=>{document.getElementById('lede').textContent='The results file could not be loaded.'});
+ LAST=DRAWS.map(r=>r.d).sort().pop();
+ document.getElementById('upd').textContent=`Da Ma Cai · Magnum · Sports Toto · updated ${fmt(LAST)}`;
+ picks();render();about();
+ fetch('backtest.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(b=>{BT=b;picks();about()}).catch(()=>{})
+}).catch(()=>{document.getElementById('pickH').textContent='Could not load results.'});
 }
 </script>
 </body></html>
