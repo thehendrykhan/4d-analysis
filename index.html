@@ -57,9 +57,23 @@ input[type=text]{font:700 22px "Barlow Condensed";letter-spacing:.1em;width:7ch;
 select{font:15px Inter;min-height:40px;padding:0 8px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink)}
 .note{font-size:14px;color:var(--mut)}
 .caveat{background:var(--card);border-left:0;padding:14px 16px;border-radius:8px;font-size:15px}
+.picks{background:var(--card);border-bottom:1px solid var(--line)}
+.pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.pcard{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:14px 16px;border-top:5px solid var(--c)}
+.pcard h3{margin:0 0 6px;font:600 16px Inter}
+.pnums{display:flex;gap:10px;flex-wrap:wrap;margin:4px 0 8px}
+.pnums b{font:700 40px/1 "Barlow Condensed";letter-spacing:.08em;padding:6px 12px;border-radius:8px;background:#1a0d0e;color:var(--gold)}
+.pcard p{margin:2px 0;font-size:14px;color:var(--mut)}
+.pcard .bt{margin-top:10px;padding-top:8px;border-top:1px solid var(--line);color:var(--ink)}
+@media(max-width:860px){.pgrid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:860px){.hero,.grid2{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.board{grid-template-columns:minmax(0,1fr)}table{font-size:13px}.hrow{grid-template-columns:7em minmax(0,1fr) 4em}}
 </style></head><body>
+<section class="band picks" id="picks"><div class="wrap">
+ <h2 id="pickH">Pattern picks for the next draw</h2>
+ <p class="sub">Two numbers per operator that scored highest on past patterns: total hits for that operator, hits on the same weekday as the next draw, hits in the last 6 months, plus a small bonus for common digits in each position. One pick per operator always has a one-pair shape (like 1123). Every number still has the same 1 in 10,000 chance per prize slot. The backtest line in each card runs this exact method before every past draw: its hit rate is about the same as a random number's, so treat these as a summary of history, not a prediction.</p>
+ <div class="pgrid" id="pgrid"></div>
+</div></section>
 <header class="band"><div class="wrap hero">
  <div>
   <h1 id="title">Two years of 4D draws, re-tallied</h1>
@@ -115,7 +129,7 @@ const WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],MO=['Jan','Feb','Mar','Apr'
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const st={op:'all',tier:'all',per:'all',grp:'wd'};
 try{const s=JSON.parse(localStorage.getItem('4dst')||'{}');Object.assign(st,s)}catch(e){}
-let HITS=[],DRAWS=[],LAST='';
+let HITS=[],DRAWS=[],LAST='',BT=null;
 const fmt=d=>{const[y,m,dd]=d.split('-');return +dd+' '+MO[m-1]+' '+y};
 const dayIdx=d=>new Date(d+'T00:00:00Z').getUTCDay();
 const daysBetween=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/864e5);
@@ -170,6 +184,23 @@ function render(){
  document.getElementById('rep').innerHTML=`<tr><th>Number</th><th>First</th><th>Again</th><th class="r">Gap</th></tr>`+(rep.slice(0,15).map(r=>`<tr><td><span class="chip">${r[0]}</span></td><td>${fmt(r[1])}</td><td>${fmt(r[2])}</td><td class="r">${r[3]} d</td></tr>`).join('')||'<tr><td colspan="4">None in this selection.</td></tr>')+`<tr><td colspan="4" class="note">${rep.length} quick repeats in total.</td></tr>`;
  look();
 }
+function picks(){
+ const now=new Date(Date.now()+8*36e5);let nd=new Date(Date.UTC(now.getUTCFullYear(),now.getUTCMonth(),now.getUTCDate()));
+ const ymd=d=>d.toISOString().slice(0,10);
+ if(now.getUTCHours()>=20||ymd(nd)<=LAST)nd.setUTCDate(nd.getUTCDate()+1);
+ while(![0,3,6].includes(nd.getUTCDay())||ymd(nd)<=LAST)nd.setUTCDate(nd.getUTCDate()+1);
+ const wd=nd.getUTCDay(),nds=ymd(nd);
+ const six=new Date(LAST+'T00:00:00Z');six.setUTCMonth(six.getUTCMonth()-6);const sixs=ymd(six);
+ document.getElementById('pickH').textContent=`Pattern picks for the next draw: ${WD[wd]} ${fmt(nds)}`;
+ document.getElementById('pgrid').innerHTML=Object.keys(OPS).map(o=>{
+  const H=HITS.filter(h=>h.o===o);const pos=[0,1,2,3].map(()=>Array(10).fill(0));for(const h of H)for(let i=0;i<4;i++)pos[i][h.n[i]]++;
+  const sc=new Map();for(const h of H){let r=sc.get(h.n);if(!r)sc.set(h.n,r={n:h.n,t:0,w:0,r:0,last:h.d});r.t++;if(dayIdx(h.d)===wd)r.w++;if(h.d>sixs)r.r++;if(h.d>r.last)r.last=h.d}
+  const tot=H.length||1;
+  const list=[...sc.values()].map(r=>{r.p=[...r.n].reduce((a,d,i)=>a+pos[i][d]/tot*10,0);r.s=r.t+2*r.w+1.5*r.r+r.p;return r}).sort((a,b)=>b.s-a.s||(b.last>a.last?1:-1));
+  const pair=list.find(r=>shape(r.n)==='One pair')||list[0];const top=[pair,list.find(r=>key(r.n)!==key(pair.n))].filter(Boolean);
+  const yr=n=>{const c={};for(const h of H)if(h.n===n){const y=h.d.slice(0,4);c[y]=(c[y]||0)+1}return Object.entries(c).sort().map(([y,v])=>y+': '+v).join(', ')};
+  return `<div class="pcard" style="--c:${OPS[o][1]}"><h3>${OPS[o][0]}</h3><div class="pnums">${top.map(r=>`<b>${r.n}</b>`).join('')}</div>${top.map((r,i)=>`<p><b>${r.n}</b>${i===0&&shape(r.n)==='One pair'?' (one pair)':''}: ${r.t} hits (${yr(r.n)}), ${r.w} on ${WD[wd]}, ${r.r} in last 6 months, last on ${fmt(r.last)}</p>`).join('')}${btLine(o)}</div>`}).join('')}
+function btLine(o){const b=BT&&BT.ops&&BT.ops[o];if(!b)return '';const rate=b.picks?b.hits/b.picks*100:0,exp=BT.expected*100;return `<p class="bt">Backtest ${esc(fmt(BT.from))} to ${esc(fmt(BT.to))}: this method's picks were drawn ${b.hits} time${b.hits===1?'':'s'} in ${b.picks} tries (${rate.toFixed(2)}%), with ${b.top3} 1st to 3rd prize win${b.top3===1?'':'s'}. A random number scores ${exp.toFixed(2)}%.</p>`}
 function drawSum(){const s=document.getElementById('sum'),W=s.clientWidth,Hh=s.clientHeight,d=drawSum.data||[];if(!W)return;
  const p={l:34,r:8,t:10,b:28},iw=W-p.l-p.r,ih=Hh-p.t-p.b,m=Math.max(...d,...EXP_SUM)*1.1||1,bw=iw/37;
  const y=v=>p.t+ih-v/m*ih;let o='';
@@ -191,7 +222,7 @@ fetch('data.json',{cache:'no-store'}).then(r=>r.json()).then(j=>{
  const ds=DRAWS.map(r=>r.d).sort();LAST=ds[ds.length-1];const first=ds[0];
  document.getElementById('lede').textContent=`Da Ma Cai 1+3D, Magnum 4D and Sports Toto 4D (West Malaysia), ${fmt(first)} to ${fmt(LAST)}: 1st to 3rd prize, special and consolation numbers from 4dmoon.com. Latest draw included: ${fmt(LAST)}.`;
  document.getElementById('method').textContent=`${DRAWS.length} operator draws on ${new Set(ds).size} draw days, ${HITS.length.toLocaleString()} numbers in total, collected from 4dmoon.com past results pages. Special draws (some Tuesdays) are included. Blank special slots (shown as ---- on the site) are skipped. The data is updated daily by a scheduled refresh.`;
- render()}).catch(()=>{document.getElementById('lede').textContent='The results file could not be loaded.'});
+ picks();render();fetch('backtest.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(b=>{BT=b;picks()}).catch(()=>{})}).catch(()=>{document.getElementById('lede').textContent='The results file could not be loaded.'});
 }
 </script>
 </body></html>
