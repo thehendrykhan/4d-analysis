@@ -1,8 +1,8 @@
 {
  "ops": {
   "DMC": {
-   "draws": 246,
-   "picks": 492,
+   "draws": 247,
+   "picks": 494,
    "hits": 1,
    "top3": 0,
    "wins": [
@@ -14,8 +14,8 @@
    ]
   },
   "MAG": {
-   "draws": 246,
-   "picks": 492,
+   "draws": 247,
+   "picks": 494,
    "hits": 2,
    "top3": 0,
    "wins": [
@@ -32,8 +32,8 @@
    ]
   },
   "TOTO": {
-   "draws": 246,
-   "picks": 492,
+   "draws": 247,
+   "picks": 494,
    "hits": 1,
    "top3": 0,
    "wins": [
@@ -46,6 +46,6 @@
   }
  },
  "from": "2025-06-07",
- "to": "2026-12-06",
+ "to": "2026-12-09",
  "expected": 0.0023
 }
